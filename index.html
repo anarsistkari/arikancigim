@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arıkan için Rem</title>
+<style>
+  body{margin:0;height:100vh;height:100dvh;display:flex;align-items:center;justify-content:center;
+       background:#000;overflow:hidden}
+  #sahne{position:relative;width:min(100vw,68.3vh);width:min(100vw,68.3dvh);user-select:none}
+  #rem{display:block;width:100%;transform-origin:bottom center}
+  #bas{position:absolute;left:20%;top:0;width:65%;height:28%;background:transparent;border:0;border-radius:50%;cursor:pointer}
+  #bas:focus-visible{outline:3px dashed #5b7fe0}
+  #el{position:absolute;left:36%;top:-3%;width:66%;opacity:0;pointer-events:none}
+  #el img{width:100%;display:block}
+  .vur #el{animation:pat .5s ease-in-out 2}
+  .vur #rem{animation:ez .5s ease-in-out 2}
+  @keyframes pat{0%{opacity:1;transform:translateY(0)}50%{opacity:1;transform:translateY(26%) rotate(-6deg)}100%{opacity:1;transform:translateY(0)}}
+  @keyframes ez{50%{transform:scale(1.05,.92)}}
+  .kalp{position:fixed;pointer-events:none;animation:uc 1.5s ease-out forwards}
+  @keyframes uc{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:translate(var(--x),-160px) scale(1.2)}}
+</style>
+</head>
+<body>
+  <div id="sahne">
+    <img id="rem" src="rem.png" alt="Rem">
+    <div id="el"><img src="el.png" alt=""></div>
+    <button id="bas" aria-label="Rem'in başını okşa"></button>
+  </div>
+  <audio id="ses" src="ses.mp3" preload="auto"></audio>
+
+<script>
+  const sahne = document.getElementById('sahne');
+  const ses = document.getElementById('ses');
+
+  // ses.mp3 yoksa tarayıcının Türkçe sesi okur
+  function konus(){
+    ses.currentTime = 0;
+    ses.play().catch(() => {
+      if (!('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      const s = new SpeechSynthesisUtterance('Arıkan, seni çok seviyorum!');
+      s.lang = 'tr-TR'; s.pitch = 1.6; s.rate = 0.95;
+      speechSynthesis.speak(s);
+    });
+  }
+
+  function kalpler(){
+    const r = sahne.getBoundingClientRect();
+    const semboller = ['💙','💕','💗','🩵'];
+    for (let i = 0; i < 18; i++){
+      const k = document.createElement('span');
+      k.className = 'kalp';
+      k.textContent = semboller[i % semboller.length];
+      k.style.left = r.left + r.width * (0.15 + Math.random() * 0.7) + 'px';
+      k.style.top = r.top + r.height * (Math.random() * 0.4) + 'px';
+      k.style.fontSize = 14 + Math.random() * 18 + 'px';
+      k.style.setProperty('--x', (Math.random() * 100 - 50) + 'px');
+      k.style.animationDelay = Math.random() * 0.6 + 's';
+      k.style.opacity = 0;
+      document.body.appendChild(k);
+      setTimeout(() => k.remove(), 2300);
+    }
+  }
+
+  document.getElementById('bas').addEventListener('click', () => {
+    sahne.classList.remove('vur');
+    void sahne.offsetWidth; // animasyonu baştan başlat
+    sahne.classList.add('vur');
+    kalpler();
+    konus();
+  });
+</script>
+</body>
+</html>
